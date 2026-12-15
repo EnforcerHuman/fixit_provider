@@ -1,4 +1,4 @@
-import 'package:fixit_provider/common/widgets/app_bar.dart';
+import 'package:fixit_provider/common/utils/money.dart';
 import 'package:fixit_provider/features/earnings/presentation/bloc/montly_income_bloc/monthly_income_bloc.dart';
 import 'package:fixit_provider/features/earnings/presentation/screens/earings_main_screen.dart';
 import 'package:fixit_provider/features/earnings/presentation/widgets/monthly_booking_card.dart';
@@ -81,7 +81,7 @@ class EarningHistoryScreen extends StatelessWidget {
               const SizedBox(height: 10),
               state is BookingSummaryLoaded
                   ? Text(
-                      ' ₹${state.bookingOverView.totalEarnings.toString()}',
+                      ' ${rupees(state.bookingOverView.totalEarnings)}',
                       style: const TextStyle(
                           fontSize: 36, fontWeight: FontWeight.bold),
                     )

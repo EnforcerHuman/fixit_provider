@@ -1,3 +1,4 @@
+import 'package:fixit_provider/common/utils/money.dart';
 import 'package:flutter/material.dart';
 
 class MonthlyBookingCard extends StatelessWidget {
@@ -69,7 +70,7 @@ class MonthlyBookingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4.0),
                     Text(
-                      '₹${totalEarnings.toStringAsFixed(2)}',
+                      rupees(totalEarnings),
                       style: TextStyle(
                         fontSize: 20.0,
                         fontWeight: FontWeight.bold,

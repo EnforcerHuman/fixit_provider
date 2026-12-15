@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 class CompletedBookingCard extends StatelessWidget {
   final String service;
-  final double amount;
+
+  /// Null when the booking has no amount: an empty string is not zero rupees,
+  /// and a silent zero would be a wrong total.
+  final double? amount;
   final String bookingDate;
   final String bookedOn;
   final VoidCallback onButtonPressed;
@@ -53,7 +56,10 @@ class CompletedBookingCard extends StatelessWidget {
                   ),
                   SizedBox(height: isSmallScreen ? 12 : 16),
                   _buildInfoRow(
-                      'Total Amount', '₹${amount.toStringAsFixed(2)}'),
+                      'Total Amount',
+                      amount == null
+                          ? '—'
+                          : '₹${amount!.toStringAsFixed(2)}'),
                   const SizedBox(height: 8),
                   _buildInfoRow('Booking date', bookingDate),
                   const SizedBox(height: 8),
