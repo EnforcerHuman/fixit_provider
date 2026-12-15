@@ -19,8 +19,10 @@ class CompletedBookingsScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(12.0),
                   child: CompletedBookingCard(
                       service: state.completedBookings[index].serviceName,
-                      amount: double.parse(
-                          state.completedBookings[index].totalPayment),
+                      amount: double.tryParse(state
+                          .completedBookings[index]
+                          .totalPayment
+                          .trim()),
                       bookingDate:
                           state.completedBookings[index].bookingDateTime,
                       bookedOn: state.completedBookings[index].createdAt,

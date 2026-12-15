@@ -1,30 +1,83 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:fixit_provider/features/booking/data/model/booking_model.dart';
+import 'package:fixit_provider/features/earnings/presentation/widgets/monthly_booking_card.dart';
+import 'package:fixit_provider/features/insights/presentation/widgets/insights_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fixit_provider/main.dart';
+import 'support/insights_samples.dart';
+
+Widget wrap(List<BookingModel> bookings) {
+  return MaterialApp(
+    home: Scaffold(
+      body: InsightsView(completedBookings: bookings),
+    ),
+  );
+}
+
+/// Tall enough that every card is laid out: a ListView only builds what is
+/// visible.
+Future<void> pumpTall(WidgetTester tester, List<BookingModel> bookings) async {
+  tester.view.physicalSize = const Size(390, 1400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(wrap(bookings));
+  await tester.pumpAndSettle();
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('the populated screen shows the figures the bookings support',
+      (WidgetTester tester) async {
+    await pumpTall(tester, fullBookings());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('6 jobs'), findsOneWidget);
+    expect(find.text('₹7,050'), findsOneWidget);
+    expect(find.text('WHAT YOU GET BOOKED FOR'), findsOneWidget);
+    expect(find.text('DAYS YOU WORK'), findsOneWidget);
+    expect(find.text('CUSTOMERS'), findsOneWidget);
+    expect(find.textContaining('Your average is ₹1,175 a job'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('a job with no amount is stated, never silently dropped',
+      (WidgetTester tester) async {
+    await pumpTall(tester, fullBookingsWithMissingAmount());
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('5 of 6 jobs have an amount'), findsOneWidget);
+  });
+
+  testWidgets('three jobs get the early state, not a grid of zeros',
+      (WidgetTester tester) async {
+    await pumpTall(tester, earlyBookings());
+
+    expect(find.text('3 jobs · ₹1,600'), findsOneWidget);
+    expect(find.text('YOUR THREE JOBS'), findsOneWidget);
+    expect(find.text('Days and customers unlock at 5 jobs'), findsOneWidget);
+    expect(find.text('See your jobs'), findsOneWidget);
+    expect(find.text('DAYS YOU WORK'), findsNothing);
+  });
+
+  testWidgets('no bookings at all names the first step and nothing else',
+      (WidgetTester tester) async {
+    await pumpTall(tester, const <BookingModel>[]);
+
+    expect(find.text('NO JOBS YET'), findsOneWidget);
+    expect(find.text('CUSTOMERS'), findsNothing);
+  });
+
+  testWidgets('the earnings side prints rupees the same way insights does',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: MonthlyBookingCard(
+            monthYear: 'December 2024',
+            totalBookings: 5,
+            totalEarnings: 5850,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('₹5,850'), findsOneWidget);
+    expect(find.text('₹5850.00'), findsNothing);
   });
 }
