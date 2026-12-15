@@ -1,0 +1,58 @@
+# Build gate for the Fixit provider app.
+#
+# Every pull request into main and every push to main has to analyze, pass the
+# tests and build the web bundle. This is the app that writes provider status and
+# earnings, so a change here should not reach main unchecked.
+#
+# Analyze baseline at 70cfb50 (the merge of the collection-case fix): 0 errors,
+# 8 warnings, 21 infos. The gate fails on errors and lets the warnings and infos
+# through, so it starts honest about the code as it stands instead of red on day
+# one for things nobody introduced. Clear the warnings and tighten this line.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-test-build:
+    name: Analyze, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # Flutter 3.24.5 is the version this app builds with locally.
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: 3.24.5
+          channel: stable
+          cache: true
+
+      - run: flutter --version
+
+      - name: Install packages
+        run: flutter pub get
+
+      # Errors fail the job. The 8 warnings and 21 infos in the baseline are
+      # reported and do not block; see the note at the top of this file.
+      - name: Analyze
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos
+
+      - name: Test
+        run: flutter test --reporter expanded
+
+      - name: Build web
+        run: flutter build web --web-renderer html
