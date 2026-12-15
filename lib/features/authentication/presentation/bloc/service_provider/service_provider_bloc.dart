@@ -87,13 +87,18 @@ class ServiceProviderBloc
       UpdateLocation event, Emitter<ServiceProviderState> emit) async {
     _serviceProvider = _serviceProvider.copyWith(location: event.location);
 
-    await FirebaseFirestore.instance
-        .collection('serviceProviders')
-        .doc(_serviceProvider.id)
-        .set(_serviceProvider.toJson()
-
-            // Add any other user data here
-            );
+    // The provider record lives in `ServiceProviders`. This used to write the
+    // whole record to a lowercase `serviceProviders` collection that nothing
+    // reads, so the location was never saved and a second, invisible document
+    // was created on every step. It writes the location alone now, merged, so a
+    // client holding a stale `isVerified` cannot clear a verification the admin
+    // has already made.
+    if (_serviceProvider.id.isNotEmpty) {
+      await FirebaseFirestore.instance
+          .collection('ServiceProviders')
+          .doc(_serviceProvider.id)
+          .set({'location': event.location.toJson()}, SetOptions(merge: true));
+    }
     emit(ServiceProviderLoaded(_serviceProvider));
   }
 
